@@ -102,10 +102,12 @@ impl ARMHardwareInfo {
         #[cfg(target_arch = "aarch64")]
         {
             // Only detect on ARM64 systems
+            #[cfg(target_os = "linux")]
             if let Some(hardware_info) = Self::detect_raspberry_pi()? {
                 return Ok(Some(hardware_info));
             }
 
+            #[cfg(target_os = "linux")]
             if let Some(hardware_info) = Self::detect_nvidia_jetson()? {
                 return Ok(Some(hardware_info));
             }
@@ -133,7 +135,7 @@ impl ARMHardwareInfo {
         Ok(None)
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn detect_raspberry_pi() -> Result<Option<ARMHardwareInfo>> {
         // Check for Raspberry Pi specific files
         if let Ok(model) = std::fs::read_to_string("/proc/device-tree/model")
@@ -210,7 +212,7 @@ impl ARMHardwareInfo {
         Ok(None)
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn detect_nvidia_jetson() -> Result<Option<ARMHardwareInfo>> {
         // Check for Jetson-specific files
         if let Ok(model) = std::fs::read_to_string("/proc/device-tree/model") {
@@ -330,7 +332,7 @@ impl ARMHardwareInfo {
     }
 
     // Helper functions for hardware detection
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_pi_revision() -> Option<String> {
         std::fs::read_to_string("/proc/cpuinfo")
             .ok()?
@@ -340,7 +342,7 @@ impl ARMHardwareInfo {
             .map(|s| s.trim().to_string())
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_pi_serial() -> Option<String> {
         std::fs::read_to_string("/proc/cpuinfo")
             .ok()?
@@ -350,7 +352,7 @@ impl ARMHardwareInfo {
             .map(|s| s.trim().to_string())
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_cpu_architecture() -> String {
         std::env::consts::ARCH.to_string()
     }
@@ -386,7 +388,7 @@ impl ARMHardwareInfo {
         Ok(None)
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_pi_acceleration_features() -> Vec<String> {
         vec![
             "VideoCore GPU".to_string(),
@@ -394,7 +396,7 @@ impl ARMHardwareInfo {
         ]
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_pi_ml_capabilities() -> HashMap<String, String> {
         HashMap::from([
             ("cpu_inference".to_string(), "true".to_string()),
@@ -405,7 +407,7 @@ impl ARMHardwareInfo {
         ])
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_pi_interfaces() -> Vec<String> {
         vec![
             "GPIO".to_string(),
@@ -415,7 +417,7 @@ impl ARMHardwareInfo {
         ]
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_pi_power_info() -> Option<PowerInfo> {
         // Try to read Pi-specific thermal info
         let cpu_temp = std::fs::read_to_string("/sys/class/thermal/thermal_zone0/temp")
@@ -433,17 +435,17 @@ impl ARMHardwareInfo {
     }
 
     // Jetson-specific helper functions
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_jetson_revision() -> Option<String> {
         None // Placeholder
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_jetson_serial() -> Option<String> {
         None // Placeholder
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_jetson_acceleration_features(model: &str) -> Vec<String> {
         let mut features = vec!["CUDA".to_string(), "TensorRT".to_string()];
 
@@ -458,7 +460,7 @@ impl ARMHardwareInfo {
         features
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_jetson_ml_capabilities(model: &str) -> HashMap<String, String> {
         let mut capabilities = HashMap::from([
             ("cuda_support".to_string(), "true".to_string()),
@@ -477,7 +479,7 @@ impl ARMHardwareInfo {
         capabilities
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_jetson_interfaces() -> Vec<String> {
         vec![
             "USB".to_string(),
@@ -492,7 +494,7 @@ impl ARMHardwareInfo {
         ]
     }
 
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "linux"))]
     fn get_jetson_power_info() -> Option<PowerInfo> {
         None // Placeholder - would read from Jetson power monitoring
     }
