@@ -30,7 +30,7 @@ async-trait = { version = "0.1", optional = true }
 [target.'cfg(windows)'.dependencies]
 winapi = { version = "0.3", features = ["winnt", "sysinfoapi", "powerbase", "pdh", "wbemcli", "oleauto"] }
 wmi = "0.18"
-windows = { version = "0.62", features = ["Win32_System_Performance", "Win32_Storage_FileSystem", "Win32_NetworkManagement_IpHelper"] }
+windows = { version = "0.101", features = ["Win32_System_Performance", "Win32_Storage_FileSystem", "Win32_NetworkManagement_IpHelper"] }
 
 # Optional GPU libraries
 [dependencies.nvml-wrapper]
