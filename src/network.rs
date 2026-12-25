@@ -66,11 +66,12 @@ impl NetworkInfo {
         let mut network_interfaces = Vec::new();
 
         for (interface_name, network_data) in &networks {
+            let interface_name = interface_name.to_string_lossy().into_owned();
             let network_info = Self {
                 name: interface_name.clone(),
-                network_type: Self::detect_network_type(interface_name),
-                mac_address: Self::get_mac_address(interface_name),
-                ip_addresses: Self::get_ip_addresses(interface_name),
+                network_type: Self::detect_network_type(&interface_name),
+                mac_address: Self::get_mac_address(&interface_name),
+                ip_addresses: Self::get_ip_addresses(&interface_name),
                 speed_mbps: None, // Would need platform-specific implementation
                 is_up: network_data.received() > 0 || network_data.transmitted() > 0,
                 bytes_received: network_data.received(),
