@@ -145,7 +145,8 @@ pub struct CPUInfo {
 impl CPUInfo {
     /// Query CPU information from the system
     pub fn query() -> Result<Self> {
-        let mut system = System::new_all();
+        let mut system = System::new_all()
+            .map_err(|e| HardwareQueryError::system_info_unavailable(e.to_string()))?;
         system.refresh_all();
 
         let cpus = system.cpus();

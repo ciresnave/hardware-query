@@ -1,4 +1,4 @@
-use crate::Result;
+use crate::{HardwareQueryError, Result};
 use serde::{Deserialize, Serialize};
 use sysinfo::System;
 
@@ -77,7 +77,8 @@ pub struct MemoryInfo {
 impl MemoryInfo {
     /// Query memory information from the system
     pub fn query() -> Result<Self> {
-        let mut system = System::new_all();
+        let mut system = System::new_all()
+            .map_err(|e| HardwareQueryError::system_info_unavailable(e.to_string()))?;
         system.refresh_memory();
 
         let total_mb = system.total_memory() / (1024 * 1024);
