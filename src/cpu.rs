@@ -145,7 +145,8 @@ pub struct CPUInfo {
 impl CPUInfo {
     /// Query CPU information from the system
     pub fn query() -> Result<Self> {
-        let mut system = System::new_all();
+        let mut system = System::new_all()
+            .map_err(|e| HardwareQueryError::system_info_unavailable(e.to_string()))?;
         system.refresh_all();
 
         let cpus = system.cpus();
@@ -172,7 +173,7 @@ impl CPUInfo {
             l3_cache_kb: Self::detect_l3_cache()?,
             features: Self::detect_features()?,
             architecture: Self::detect_architecture(),
-            core_usage: cpus.iter().map(|cpu| cpu.cpu_usage()).collect(),
+            core_usage: cpus.iter().map(|cpu| cpu.usage()).collect(),
             temperature: Self::detect_temperature(),
             power_consumption: Self::detect_power_consumption(),
             stepping: Self::detect_stepping()?,

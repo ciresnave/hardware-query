@@ -1,4 +1,4 @@
-use crate::Result;
+use crate::{HardwareQueryError, Result};
 use serde::{Deserialize, Serialize};
 use sysinfo::Networks;
 
@@ -60,16 +60,18 @@ pub struct NetworkInfo {
 impl NetworkInfo {
     /// Query all network interfaces
     pub fn query_all() -> Result<Vec<Self>> {
-        let networks = Networks::new_with_refreshed_list();
+        let networks = Networks::new_with_refreshed_list()
+            .map_err(|e| HardwareQueryError::system_info_unavailable(e.to_string()))?;
 
         let mut network_interfaces = Vec::new();
 
         for (interface_name, network_data) in &networks {
+            let interface_name = interface_name.to_string_lossy().into_owned();
             let network_info = Self {
                 name: interface_name.clone(),
-                network_type: Self::detect_network_type(interface_name),
-                mac_address: Self::get_mac_address(interface_name),
-                ip_addresses: Self::get_ip_addresses(interface_name),
+                network_type: Self::detect_network_type(&interface_name),
+                mac_address: Self::get_mac_address(&interface_name),
+                ip_addresses: Self::get_ip_addresses(&interface_name),
                 speed_mbps: None, // Would need platform-specific implementation
                 is_up: network_data.received() > 0 || network_data.transmitted() > 0,
                 bytes_received: network_data.received(),
