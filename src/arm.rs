@@ -362,7 +362,21 @@ impl ARMHardwareInfo {
         num_cpus::get() as u32
     }
 
-    #[cfg(target_arch = "aarch64")]
+    /// Total memory in MB. macOS has no `/proc`, so ask `sysctl hw.memsize` (bytes).
+    #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+    fn get_memory_size() -> Option<u64> {
+        let output = Command::new("sysctl")
+            .args(["-n", "hw.memsize"])
+            .output()
+            .ok()?;
+        let bytes = String::from_utf8_lossy(&output.stdout)
+            .trim()
+            .parse::<u64>()
+            .ok()?;
+        Some(bytes / (1024 * 1024))
+    }
+
+    #[cfg(all(target_arch = "aarch64", not(target_os = "macos")))]
     fn get_memory_size() -> Option<u64> {
         if let Ok(meminfo) = std::fs::read_to_string("/proc/meminfo") {
             for line in meminfo.lines() {
